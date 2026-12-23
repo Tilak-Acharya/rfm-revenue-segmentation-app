@@ -1,7 +1,6 @@
 from __future__ import annotations
 import numpy as np
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
@@ -87,11 +86,11 @@ with tab1:
     with left:
         pareto=sorted_customers.iloc[::max(1,len(sorted_customers)//250)].copy()
         if pareto.index[-1]!=len(sorted_customers)-1: pareto=pd.concat([pareto,sorted_customers.tail(1)])
-        fig=px.line(pareto,x="customer_pct",y="cumulative_revenue_pct",title="Cumulative revenue concentration (Pareto curve)",labels={"customer_pct":"Cumulative customers (%)","cumulative_revenue_pct":"Cumulative revenue (%)"})
-        fig.add_hline(y=80,line_dash="dash",annotation_text="80% revenue"); st.plotly_chart(fig,use_container_width=True)
+        st.subheader("Cumulative revenue concentration (Pareto curve)")
+        st.line_chart(pareto.set_index("customer_pct")["cumulative_revenue_pct"])
     with right:
-        fig=px.bar(summary.sort_values("total_revenue",ascending=False),x="segment",y="total_revenue",color="segment",title="Revenue by customer segment")
-        st.plotly_chart(fig,use_container_width=True)
+        st.subheader("Revenue by customer segment")
+        st.bar_chart(summary.sort_values("total_revenue",ascending=False).set_index("segment")["total_revenue"])
     st.subheader("Executive segment scorecard")
     st.dataframe(summary[["segment","customers","customer_share_pct","avg_recency_days","avg_frequency","avg_monetary","total_revenue","revenue_share_pct"]].round(2),use_container_width=True,hide_index=True)
 with tab2:
@@ -104,8 +103,8 @@ with tab2:
     st.write("**Action playbook:** "+playbook[chosen])
 with tab3:
     sample=rfm.sample(min(1200,len(rfm)),random_state=42).copy(); sample["segment"]=sample["cluster"].map(labels)
-    fig=px.scatter(sample,x="recency_days",y="monetary",size="frequency",color="segment",hover_data=["customer_id"],title="Recency vs. monetary value by segment")
-    st.plotly_chart(fig,use_container_width=True)
+    st.subheader("Recency vs. monetary value by segment")
+    st.scatter_chart(sample, x="recency_days", y="monetary", color="segment", size="frequency")
     st.dataframe(rfm.assign(segment=rfm["cluster"].map(labels)).head(100),use_container_width=True,hide_index=True)
 with tab4:
     st.markdown("""
